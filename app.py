@@ -172,8 +172,8 @@ with col_title:
 # MANUAL NAV UPDATE
 # =========================
 
-previous_nav = 120.43
-weekly_start_nav = 123.07   # TODO: set to last week's closing NAV
+previous_nav = 120.54
+weekly_start_nav = 120.54   # TODO: set to last week's closing NAV
 
 # =========================
 # INVESTMENT DETAILS
