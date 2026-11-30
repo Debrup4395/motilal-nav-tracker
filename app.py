@@ -181,7 +181,7 @@ weekly_start_nav = 121.09   # TODO: set to last week's closing NAV
 
 avg_nav = 117.70            # TODO: update if your average cost changed
 
-total_units = 34053.87
+total_units = 33848.95
 
 total_investment = (
     total_units * avg_nav
