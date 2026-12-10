@@ -169,6 +169,24 @@ with col_title:
     )
 
 # =========================
+# REFRESH / CLEAR CACHE
+# =========================
+
+col_r1, col_r2, _ = st.columns([1, 1, 6])
+
+with col_r1:
+    if st.button("🔄 Refresh", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+
+with col_r2:
+    if st.button("🧹 Clear Cache", use_container_width=True):
+        st.cache_data.clear()
+        for k in ["last_good_data", "last_good_prev_close", "nse_session"]:
+            st.session_state.pop(k, None)
+        st.rerun()
+
+# =========================
 # MANUAL NAV UPDATE
 # =========================
 
