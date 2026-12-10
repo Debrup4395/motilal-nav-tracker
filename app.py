@@ -278,10 +278,10 @@ stocks = [
 #
 # Design: nothing in the per-symbol loop touches the network.
 #   Tier 1: NSE (all symbols concurrently, one overall timeout)
-#   Tier 2: Yahoo fast_info quote (all tickers concurrently, one timeout)
+#   Tier 2: Yahoo chart API meta (all tickers concurrently, one timeout)
 #   Tier 3: Yahoo batched daily/intraday bars (last resort, derived)
 # The staleness guard is keyed by (symbol, date) and only applies to
-# the Tier 3 derived path. NSE and Yahoo quote values are trusted.
+# the Tier 3 derived path. NSE and Yahoo chart values are trusted.
 # Check the Debug expander to see which tier served each stock and
 # whether NSE is blocking this host's IP (common on Streamlit Cloud).
 
@@ -383,21 +383,56 @@ def fetch_nse_batch(symbols):
     return results, errors
 
 
+YF_CHART_URL = "https://query2.finance.yahoo.com/v8/finance/chart/{ticker}"
+
+YF_HEADERS = {
+    "User-Agent": NSE_HEADERS["User-Agent"],
+    "Accept": "application/json,text/plain,*/*",
+}
+
+
 def _fetch_one_yf_quote(ticker):
-    """Single-symbol Yahoo QUOTE fetch via fast_info. Called from a
-    thread pool, never directly from the main per-symbol loop."""
+    """TIER 2 -- Yahoo chart-API meta block (chartPreviousClose /
+    regularMarketPrice). Matches Yahoo Finance's own page, unlike
+    yfinance fast_info whose previousClose can be a day stale."""
     try:
-        t = yf.Ticker(ticker)
-        fi = t.fast_info
-        prev_close = fi.get("previousClose") or fi.get("regularMarketPreviousClose")
-        live_price = (
-            fi.get("lastPrice")
-            or fi.get("last_price")
-            or fi.get("regularMarketPrice")
+        resp = requests.get(
+            YF_CHART_URL.format(ticker=ticker),
+            params={"range": "1d", "interval": "1m"},
+            headers=YF_HEADERS,
+            timeout=NSE_REQUEST_TIMEOUT,
         )
+        if resp.status_code != 200:
+            return ticker, None, None, f"HTTP {resp.status_code}"
+
+        payload = resp.json()
+        result = (payload.get("chart", {}).get("result") or [None])[0]
+        if not result:
+            err = payload.get("chart", {}).get("error")
+            return ticker, None, None, f"no result ({err})"
+
+        meta = result.get("meta", {})
+        prev_close = meta.get("chartPreviousClose") or meta.get("previousClose")
+        live_price = meta.get("regularMarketPrice")
+
+        if live_price is None:
+            try:
+                closes = result["indicators"]["quote"][0]["close"]
+                for c in reversed(closes):
+                    if c is not None:
+                        live_price = c
+                        break
+            except Exception:
+                pass
+
         if prev_close and live_price:
             return ticker, float(prev_close), float(live_price), None
-        return ticker, None, None, "missing fast_info fields"
+        return ticker, None, None, "missing chart meta fields"
+
+    except ValueError:
+        return ticker, None, None, "non-JSON response"
+    except requests.exceptions.Timeout:
+        return ticker, None, None, "timeout"
     except Exception as e:
         return ticker, None, None, f"{type(e).__name__}"
 
@@ -425,7 +460,7 @@ def fetch_yf_quote_batch(tickers):
             for fut, t in futures.items():
                 if t not in results:
                     results[t] = (None, None)
-                    errors[t] = "timeout (overall yfinance quote batch)"
+                    errors[t] = "timeout (overall Yahoo chart batch)"
 
     return results, errors
 
@@ -552,7 +587,7 @@ def validate_prev_close(symbol, prev_close, source):
     """
     today_str = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
 
-    if source in ("NSE", "yfinance-quote"):
+    if source in ("NSE", "yahoo-chart"):
         st.session_state["last_good_prev_close"][symbol] = {
             "date": today_str,
             "value": prev_close,
@@ -623,7 +658,7 @@ for symbol, weight in stocks:
         q_prev, q_live = yf_quote_results.get(ticker, (None, None))
         prev_close = prev_close if prev_close is not None else q_prev
         live_price = live_price if live_price is not None else q_live
-        source = "yfinance-quote"
+        source = "yahoo-chart"
 
     if prev_close is None or live_price is None:
         # TIER 3 (last resort): derive from historical candles.
@@ -1014,8 +1049,8 @@ with st.expander("🛠️ Debug: Data source per stock", expanded=False):
             "'non-JSON response' or 'HTTP 403'), NSE is very likely "
             "blocking requests from this host's IP address -- common on "
             "Streamlit Community Cloud. In that case the app runs on "
-            "Yahoo's own quote fields instead (Source column shows "
-            "'yfinance-quote'). 'yfinance-daily-derived' in the "
+            "Yahoo's chart API instead (Source column shows "
+            "'yahoo-chart'). 'yfinance-daily-derived' in the "
             "Source column means even Yahoo's quote fields failed for "
             "that symbol and it fell back to candle-derived data, "
             "which is the least reliable tier -- worth investigating "
