@@ -215,43 +215,42 @@ investment_duration = (
 # PORTFOLIO HOLDINGS
 # =========================
 # Motilal Oswal Midcap Fund - Monthly Portfolio Statement
-# AS ON OCTOBER 31, 2026 ("% to Net Assets", equity only).
-# TREPS (4.39%) and net receivables (0.40%) excluded.
-# NEW vs September: MEESHO. All 31 listed holdings included.
+# AS ON NOVEMBER 30, 2026 ("% to Net Assets", equity only).
+# TREPS (4.52%) and net receivables (0.32%) excluded.
+# EXITED vs October: PWL. All 30 listed holdings included.
 
 stocks = [
 
-    ("PAYTM", 8.54),
-    ("ETERNAL", 7.32),
-    ("KALYANKJIL", 7.29),
-    ("COFORGE", 6.44),
-    ("PERSISTENT", 5.15),
-    ("ABCAPITAL", 4.57),
-    ("STLTECH", 4.04),
-    ("GROWW", 3.90),
-    ("MCX", 3.67),
-    ("KEI", 3.66),
-    ("SHRIRAMFIN", 3.07),
-    ("LENSKART", 3.06),
-    ("DIXON", 2.92),
-    ("BHARTIHEXA", 2.60),
-    ("MOTHERSON", 2.34),
-    ("PRESTIGE", 2.29),
-    ("BSE", 2.28),
-    ("ICICIAMC", 2.28),
-    ("TIINDIA", 2.20),
-    ("IDFCFIRSTB", 2.15),
-    ("PREMIERENE", 2.10),
+    ("PAYTM", 8.62),
+    ("KALYANKJIL", 8.47),
+    ("ETERNAL", 7.29),
+    ("COFORGE", 5.70),
+    ("ABCAPITAL", 4.74),
+    ("MCX", 4.23),
+    ("PERSISTENT", 4.20),
+    ("GROWW", 4.15),
+    ("KEI", 3.33),
+    ("SHRIRAMFIN", 3.28),
+    ("DIXON", 3.11),
+    ("STLTECH", 3.08),
+    ("LENSKART", 2.97),
+    ("PRESTIGE", 2.67),
+    ("MOTHERSON", 2.47),
+    ("BSE", 2.41),
+    ("IDFCFIRSTB", 2.38),
+    ("ICICIAMC", 2.25),
+    ("BHARTIHEXA", 2.21),
+    ("TIINDIA", 2.18),
     ("BEL", 1.92),
-    ("INDIGO", 1.74),
-    ("SUZLON", 1.71),
-    ("POLICYBZR", 1.64),
-    ("LTF", 1.56),
-    ("WAAREEENER", 1.50),
-    ("MAXHEALTH", 1.24),
-    ("ADANIENT", 0.79),
-    ("MEESHO", 0.69),
-    ("PWL", 0.55),
+    ("PREMIERENE", 1.88),
+    ("INDIGO", 1.81),
+    ("POLICYBZR", 1.69),
+    ("SUZLON", 1.66),
+    ("LTF", 1.59),
+    ("WAAREEENER", 1.42),
+    ("MAXHEALTH", 1.38),
+    ("MEESHO", 1.35),
+    ("ADANIENT", 0.72),
 
 ]
 
